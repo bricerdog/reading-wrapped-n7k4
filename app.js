@@ -121,6 +121,19 @@ function renderStats(stats, books = []) {
   document.querySelector('.card-electric .preview-detail').innerHTML = `TOP AUTHOR · ${stats.author.toUpperCase()}<br>TOP GENRE · ${stats.genre.toUpperCase()}`;
   document.querySelector('.card-midnight .preview-pill').textContent = `${stats.total} BOOKS · ${stats.ratingAverage.toFixed(1)} ★`;
   document.querySelector('.card-midnight .preview-detail').innerHTML = `#1 ${stats.author.toUpperCase()}<br>${stats.genreCount} ${stats.genre.toUpperCase()} BOOKS`;
+  document.getElementById('preview-peak-month').textContent = monthLong.toUpperCase();
+  document.getElementById('preview-peak-count').textContent = stats.topMonthCount;
+  document.getElementById('preview-total-books').textContent = stats.total;
+  const previewBars = document.getElementById('preview-month-bars');
+  previewBars.replaceChildren();
+  monthNames.forEach((name, i) => {
+    const value = stats.months.get(i + 1) || 0;
+    const bar = document.createElement('i');
+    bar.style.height = `${Math.max(6, value / Math.max(...stats.months.values()) * 100)}%`;
+    bar.classList.toggle('is-peak', i + 1 === stats.topMonth);
+    bar.title = `${name}: ${value}`;
+    previewBars.append(bar);
+  });
 
   const maxMonth = Math.max(...stats.months.values());
   const bars = document.getElementById('month-bars');
@@ -315,13 +328,84 @@ function drawMidnight(ctx, stats) {
   ctx.fillText('OLIVIA · SERIES COMPLETIONIST', 76, 1840);
 }
 
+function drawMonthly(ctx, stats) {
+  const monthNames = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const monthLong = new Date(2026, stats.topMonth - 1).toLocaleString('en', { month: 'long' }).toUpperCase();
+  const background = ctx.createLinearGradient(0, 0, 1080, 1920);
+  background.addColorStop(0, '#70f2c4');
+  background.addColorStop(.48, '#3157ff');
+  background.addColorStop(1, '#171029');
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, 1080, 1920);
+
+  drawBlob(ctx, 1010, 30, 300, ['#ff3d2e','#ffe34d','#42ef9a','#2dbbff','#7b42ff','#ff56c7','#ff3d2e'], .2);
+  drawTube(ctx, [-140,1660,190,1400,410,1880,760,1550], '#d9dce4', 40);
+
+  ctx.fillStyle = '#15101f';
+  ctx.font = '900 34px Arial, sans-serif';
+  ctx.fillText('OLIVIA’S 2026 · GOODREADS WRAPPED', 72, 105);
+  ctx.font = '900 132px "Arial Black", Arial, sans-serif';
+  ctx.fillText('THE YEAR', 68, 330);
+  ctx.fillText('IN BOOKS', 68, 455);
+
+  ctx.fillStyle = '#d8ff42';
+  roundedRect(ctx, 70, 535, 940, 230, 42);
+  ctx.fill();
+  ctx.fillStyle = '#15101f';
+  ctx.font = '900 34px Arial, sans-serif';
+  ctx.fillText('PEAK MONTH', 118, 610);
+  fitText(ctx, `${monthLong} · ${stats.topMonthCount} BOOKS`, 820, 92);
+  ctx.fillText(`${monthLong} · ${stats.topMonthCount} BOOKS`, 118, 715);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 36px Arial, sans-serif';
+  ctx.fillText('BOOKS BY MONTH', 70, 875);
+
+  const chartX = 70;
+  const chartTop = 920;
+  const chartHeight = 470;
+  const slotWidth = 78;
+  const barWidth = 54;
+  const maxMonth = Math.max(...stats.months.values());
+  monthNames.forEach((name, index) => {
+    const value = stats.months.get(index + 1) || 0;
+    const height = Math.max(20, value / maxMonth * chartHeight);
+    const x = chartX + index * slotWidth;
+    const y = chartTop + chartHeight - height;
+    ctx.fillStyle = index + 1 === stats.topMonth ? '#d8ff42' : index % 2 ? '#ff8ee6' : '#ff9d2e';
+    roundedRect(ctx, x, y, barWidth, height, 18);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 27px Arial, sans-serif';
+    const countWidth = ctx.measureText(String(value)).width;
+    ctx.fillText(String(value), x + barWidth / 2 - countWidth / 2, y - 16);
+    ctx.font = '800 22px Arial, sans-serif';
+    const labelWidth = ctx.measureText(name).width;
+    ctx.fillText(name, x + barWidth / 2 - labelWidth / 2, chartTop + chartHeight + 48);
+  });
+
+  ctx.fillStyle = '#ff8ee6';
+  roundedRect(ctx, 70, 1515, 940, 220, 42);
+  ctx.fill();
+  ctx.fillStyle = '#15101f';
+  ctx.font = '900 92px "Arial Black", Arial, sans-serif';
+  ctx.fillText(`${stats.total} BOOKS`, 112, 1635);
+  ctx.font = '900 34px Arial, sans-serif';
+  ctx.fillText(`${stats.booksPerWeek.toFixed(1)} PER WEEK · ${stats.genrePercent}% FANTASY`, 116, 1697);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 27px Arial, sans-serif';
+  ctx.fillText('BOOKED. BUSY. VERY WELL-READ.', 70, 1850);
+}
+
 function downloadStoryCard(variant, button) {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1920;
   const ctx = canvas.getContext('2d');
   if (variant === 'electric') drawElectric(ctx, currentStats);
-  else drawMidnight(ctx, currentStats);
+  else if (variant === 'midnight') drawMidnight(ctx, currentStats);
+  else drawMonthly(ctx, currentStats);
 
   const status = document.getElementById('download-status');
   const original = button.textContent;
@@ -341,7 +425,8 @@ function downloadStoryCard(variant, button) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
     button.textContent = 'Downloaded ✓';
-    status.textContent = `${variant === 'electric' ? 'Electric' : 'Midnight'} saved as a 1080 × 1920 PNG.`;
+    const label = variant === 'electric' ? 'Electric' : variant === 'midnight' ? 'Midnight' : 'Monthly';
+    status.textContent = `${label} saved as a 1080 × 1920 PNG.`;
     setTimeout(() => { button.textContent = original; }, 2200);
   }, 'image/png');
 }
