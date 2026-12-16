@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#151024">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="description" content="Olivia's 2026 Reading Wrapped">
+  <title>Olivia's 2026 Reading Wrapped</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app" id="app" aria-live="polite">
+    <div class="progress" id="progress" aria-label="Story progress"></div>
+
+    <section class="story active theme-cover" data-story="cover">
+      <div class="shape shape-a"></div><div class="shape shape-b"></div>
+      <div class="story-content cover-content">
+        <p class="eyebrow">2026 READING WRAPPED</p>
+        <h1>Olivia,<br>you were <span>booked</span><br>& busy.</h1>
+        <p class="lede">A year of quests, morally gray people, and absolutely no fear of a 600-page commitment.</p>
+        <button class="primary" data-next>Open your Wrapped</button>
+      </div>
+    </section>
+
+    <section class="story theme-lime" data-story="total">
+      <div class="shape shape-ring"></div>
+      <div class="story-content centered">
+        <p class="eyebrow dark">THE BIG NUMBER</p>
+        <p class="mega dark" id="book-count">112</p>
+        <h2 class="dark">books.</h2>
+        <p class="caption dark"><strong id="books-per-week">2.2</strong> every week. Casual behavior if your hobby is making time itself nervous.</p>
+      </div>
+    </section>
+
+    <section class="story theme-blue" data-story="month">
+      <div class="shape shape-zig"></div>
+      <div class="story-content">
+        <p class="eyebrow">YOUR PLOT-TWIST MONTH</p>
+        <h2><span id="top-month">September</span><br>went feral.</h2>
+        <p class="statline"><strong id="top-month-count">20</strong> books in one month</p>
+        <div class="month-bars" id="month-bars" aria-label="Books read by month"></div>
+        <p class="caption">Some people made summer plans. You apparently moved into several fictional universes.</p>
+      </div>
+    </section>
+
+    <section class="story theme-pink" data-story="genre">
+      <div class="shape shape-portal"></div>
+      <div class="story-content centered">
+        <p class="eyebrow dark">TOP GENRE</p>
+        <h2 class="dark giant-word" id="top-genre">FANTASY</h2>
+        <p class="statline dark"><strong id="top-genre-count">—</strong> books · <strong id="top-genre-pct">—</strong>% of your year</p>
+        <p class="caption dark">Reality had a weak marketing campaign. You chose magic, secret courts, curses, and emotionally unavailable royalty.</p>
+      </div>
+    </section>
+
+    <section class="story theme-red" data-story="author">
+      <div class="author-orbit" aria-hidden="true">CC&nbsp;&nbsp;CC&nbsp;&nbsp;CC&nbsp;&nbsp;CC</div>
+      <div class="story-content">
+        <p class="eyebrow">TOP AUTHOR</p>
+        <h2>Cassandra<br>Clare</h2>
+        <p class="statline"><strong id="top-author-count">20</strong> books</p>
+        <p class="caption">At this point the Shadowhunter universe should charge you rent. Respectfully, you know the lore better than several characters do.</p>
+      </div>
+    </section>
+
+    <section class="story theme-violet" data-story="streak">
+      <div class="shape shape-stack"></div>
+      <div class="story-content">
+        <p class="eyebrow">SERIES MODE</p>
+        <h2>You did not<br>“try a series.”</h2>
+        <p class="mega compact">ALL IN</p>
+        <p class="caption">You finished arcs, sequels, prequels, novellas, and the emotional paperwork. “Just one book” never stood a chance.</p>
+      </div>
+    </section>
+
+    <section class="story theme-orange" data-story="ratings">
+      <div class="shape shape-sun"></div>
+      <div class="story-content centered">
+        <p class="eyebrow dark">YOUR RATING ENERGY</p>
+        <p class="mega dark"><span id="rating-average">4.4</span><span class="star">★</span></p>
+        <h2 class="dark">generous,<br>but not gullible.</h2>
+        <p class="caption dark"><span id="rated-count">—</span> books got a rating. When a book ate, you let it eat.</p>
+      </div>
+    </section>
+
+    <section class="story theme-mint" data-story="age">
+      <div class="shape shape-age">19</div>
+      <div class="story-content">
+        <p class="eyebrow dark">YOUR READING AGE</p>
+        <h2 class="dark">19 going on<br><span>immortal.</span></h2>
+        <p class="caption dark">Your shelf says YA heart, adult stamina, and the wisdom to know that a magical academy will absolutely have suspicious administration.</p>
+        <p class="fineprint dark">Scientifically measured by vibes, quests, yearning, and how often somebody discovers a secret power.</p>
+      </div>
+    </section>
+
+    <section class="story theme-night" data-story="archetype">
+      <div class="constellation" aria-hidden="true"></div>
+      <div class="story-content centered">
+        <p class="eyebrow">YOUR BOOK ARCHETYPE</p>
+        <h2>The Lore<br>Goblin</h2>
+        <div class="badge">SERIES COMPLETIONIST · FANTASY LOYALIST</div>
+        <p class="caption">You don’t read a book. You acquire a universe, learn its bloodlines, memorize its magic system, and refuse to leave until every side character has closure.</p>
+      </div>
+    </section>
+
+    <section class="story theme-finale" data-story="finale">
+      <div class="story-content finale-content">
+        <p class="eyebrow dark">THAT’S A WRAP</p>
+        <h2 class="dark">112 books.<br>Zero chill.<br>Elite year.</h2>
+        <div class="book-spines" id="book-spines" aria-hidden="true"></div>
+        <p class="caption dark">Olivia’s 2026 reading era: completed.</p>
+        <div class="actions">
+          <button class="primary dark-button" id="share-button">Share this</button>
+          <button class="secondary" id="restart-button">Run it back</button>
+        </div>
+      </div>
+    </section>
+
+    <button class="nav-zone nav-prev" id="prev" aria-label="Previous story"></button>
+    <button class="nav-zone nav-next" id="next" aria-label="Next story"></button>
+    <p class="hint" id="hint">Tap right to continue</p>
+  </main>
+  <noscript>This Wrapped needs JavaScript enabled.</noscript>
+  <script src="app.js"></script>
+</body>
+</html>
