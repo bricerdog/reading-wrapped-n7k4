@@ -6,6 +6,23 @@ const hint = document.getElementById('hint');
 let current = 0;
 let touchStartX = 0;
 
+const DEFAULT_STATS = {
+  total: 112,
+  booksPerWeek: 2.2,
+  author: 'Cassandra Clare',
+  authorCount: 20,
+  genre: 'Fantasy',
+  genreCount: 87,
+  genrePercent: 78,
+  topMonth: 6,
+  topMonthCount: 20,
+  months: new Map([[1,3],[2,7],[3,10],[4,15],[5,9],[6,20],[7,9],[8,6],[9,18],[10,9],[11,5],[12,1]]),
+  ratedCount: 58,
+  ratingAverage: 4.38,
+};
+
+let currentStats = DEFAULT_STATS;
+
 const genreRules = [
   { test: /Extra Yarn/i, genre: 'Children’s' },
   { test: /Samantha: The Next Chapter/i, genre: 'Historical' },
@@ -31,7 +48,12 @@ function showStory(index) {
   });
   prevButton.hidden = current === 0;
   nextButton.hidden = current === stories.length - 1;
-  hint.textContent = current === stories.length - 1 ? 'The end. Iconic.' : current === 0 ? 'Tap right to continue' : 'Tap left or right';
+  hint.hidden = current === stories.length - 1;
+  hint.textContent = current === stories.length - 1
+    ? 'Download your favorite'
+    : current === 0
+      ? 'Tap right to continue'
+      : 'Tap left or right';
 }
 
 function parseCsv(text) {
@@ -56,80 +78,306 @@ function parseCsv(text) {
 
 function computeStats(books) {
   const counts = list => list.reduce((map, item) => map.set(item, (map.get(item) || 0) + 1), new Map());
-  const top = map => [...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
-  const authorTop = top(counts(books.map(book => book.author)));
-  const genreTop = top(counts(books.map(getGenre)));
+  const top = map => [...map.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))[0];
+  const [author, authorCount] = top(counts(books.map(book => book.author)));
+  const [genre, genreCount] = top(counts(books.map(getGenre)));
   const months = counts(books.map(book => Number(book.date_read.slice(5, 7))));
-  const monthTop = top(months);
-  const ratings = books.map(book => Number(book.olivia_rating)).filter(Boolean);
-  const average = ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;
-  return { authorTop, genreTop, months, monthTop, ratings, average };
+  const [topMonth, topMonthCount] = top(months);
+  const ratings = books.map(book => Number(book.olivia_rating)).filter(rating => Number.isFinite(rating) && rating > 0);
+  const ratingAverage = ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;
+  return {
+    total: books.length,
+    booksPerWeek: books.length / 52,
+    author,
+    authorCount,
+    genre,
+    genreCount,
+    genrePercent: Math.round(genreCount / books.length * 100),
+    topMonth,
+    topMonthCount,
+    months,
+    ratedCount: ratings.length,
+    ratingAverage,
+  };
 }
 
-function renderStats(books) {
-  const stats = computeStats(books);
+function renderStats(stats, books = []) {
+  currentStats = stats;
   const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  document.getElementById('book-count').textContent = books.length;
-  document.getElementById('books-per-week').textContent = (books.length / 52).toFixed(1);
-  document.getElementById('top-author-count').textContent = stats.authorTop[1];
-  document.getElementById('top-genre').textContent = stats.genreTop[0].toUpperCase();
-  document.getElementById('top-genre-count').textContent = stats.genreTop[1];
-  document.getElementById('top-genre-pct').textContent = Math.round(stats.genreTop[1] / books.length * 100);
-  document.getElementById('top-month').textContent = new Date(2026, stats.monthTop[0] - 1).toLocaleString('en', { month: 'long' });
-  document.getElementById('top-month-count').textContent = stats.monthTop[1];
-  document.getElementById('rating-average').textContent = stats.average.toFixed(1);
-  document.getElementById('rated-count').textContent = stats.ratings.length;
+  const monthLong = new Date(2026, stats.topMonth - 1).toLocaleString('en', { month: 'long' });
+  document.getElementById('book-count').textContent = stats.total;
+  document.getElementById('final-book-count').textContent = stats.total;
+  document.getElementById('books-per-week').textContent = stats.booksPerWeek.toFixed(1);
+  document.getElementById('top-author-count').textContent = stats.authorCount;
+  document.getElementById('top-genre').textContent = stats.genre.toUpperCase();
+  document.getElementById('top-genre-count').textContent = stats.genreCount;
+  document.getElementById('top-genre-pct').textContent = stats.genrePercent;
+  document.getElementById('top-month').textContent = monthLong;
+  document.getElementById('top-month-count').textContent = stats.topMonthCount;
+  document.getElementById('rating-average').textContent = stats.ratingAverage.toFixed(1);
+  document.getElementById('rated-count').textContent = stats.ratedCount;
+
+  document.querySelector('.card-electric .preview-number').textContent = stats.total;
+  document.querySelector('.card-electric .preview-detail').innerHTML = `TOP AUTHOR · ${stats.author.toUpperCase()}<br>TOP GENRE · ${stats.genre.toUpperCase()}`;
+  document.querySelector('.card-midnight .preview-pill').textContent = `${stats.total} BOOKS · ${stats.ratingAverage.toFixed(1)} ★`;
+  document.querySelector('.card-midnight .preview-detail').innerHTML = `#1 ${stats.author.toUpperCase()}<br>${stats.genreCount} ${stats.genre.toUpperCase()} BOOKS`;
 
   const maxMonth = Math.max(...stats.months.values());
   const bars = document.getElementById('month-bars');
+  bars.replaceChildren();
   monthNames.forEach((name, i) => {
     const value = stats.months.get(i + 1) || 0;
     const bar = document.createElement('div');
-    bar.className = 'month-bar';
+    bar.className = `month-bar${i + 1 === stats.topMonth ? ' is-top' : ''}`;
     bar.style.height = `${Math.max(5, value / maxMonth * 100)}%`;
-    bar.title = `${name}: ${value} books`;
-    bar.innerHTML = `<span>${name[0]}</span>`;
+    bar.setAttribute('aria-label', `${name}: ${value} books`);
+    bar.innerHTML = `<i>${value}</i><span>${name[0]}</span>`;
     bars.append(bar);
   });
 
   const colors = ['#ff3d2e','#1959ff','#ff8ee6','#d8ff42','#6d35dc','#70f2c4','#ff9d2e'];
   const spines = document.getElementById('book-spines');
-  books.forEach((book, i) => {
+  spines.replaceChildren();
+  Array.from({ length: stats.total }, (_, i) => {
     const spine = document.createElement('span');
     spine.style.height = `${42 + ((i * 19) % 58)}%`;
     spine.style.background = colors[i % colors.length];
-    spine.title = book.title;
+    if (books[i]) spine.title = books[i].title;
     spines.append(spine);
   });
 }
 
+function roundedRect(ctx, x, y, width, height, radius) {
+  const r = Math.min(radius, width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + width, y, x + width, y + height, r);
+  ctx.arcTo(x + width, y + height, x, y + height, r);
+  ctx.arcTo(x, y + height, x, y, r);
+  ctx.arcTo(x, y, x + width, y, r);
+  ctx.closePath();
+}
+
+function fitText(ctx, text, maxWidth, startSize, font = 'Arial Black') {
+  let size = startSize;
+  do {
+    ctx.font = `900 ${size}px "${font}", Arial, sans-serif`;
+    if (ctx.measureText(text).width <= maxWidth) return size;
+    size -= 4;
+  } while (size > 32);
+  return size;
+}
+
+function drawBlob(ctx, x, y, radius, colors, rotation = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+  const gradient = ctx.createConicGradient(0, 0, 0);
+  colors.forEach((color, i) => gradient.addColorStop(i / (colors.length - 1), color));
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.moveTo(0, -radius);
+  ctx.bezierCurveTo(radius * .7, -radius, radius, -radius * .25, radius * .72, radius * .5);
+  ctx.bezierCurveTo(radius * .4, radius, -radius * .45, radius * .95, -radius * .8, radius * .4);
+  ctx.bezierCurveTo(-radius, -radius * .2, -radius * .55, -radius * .9, 0, -radius);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawTube(ctx, points, color, width) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = width + 24;
+  ctx.strokeStyle = 'rgba(11,7,18,.24)';
+  ctx.beginPath();
+  ctx.moveTo(points[0], points[1]);
+  ctx.bezierCurveTo(...points.slice(2));
+  ctx.stroke();
+  const gradient = ctx.createLinearGradient(0, 0, 1080, 1920);
+  gradient.addColorStop(0, '#ffffff');
+  gradient.addColorStop(.28, color);
+  gradient.addColorStop(.62, '#ffffff');
+  gradient.addColorStop(1, color);
+  ctx.lineWidth = width;
+  ctx.strokeStyle = gradient;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawElectric(ctx, stats) {
+  const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
+  bg.addColorStop(0, '#ff6d55');
+  bg.addColorStop(.54, '#ff8bd8');
+  bg.addColorStop(1, '#d8ff42');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1920);
+  drawBlob(ctx, 950, 100, 300, ['#ff3d2e','#ffe34d','#42ef9a','#2dbbff','#7b42ff','#ff56c7','#ff3d2e'], .3);
+  drawBlob(ctx, 80, 1760, 250, ['#3157ff','#52ebff','#d8ff42','#ff56c7','#3157ff'], -.2);
+  drawTube(ctx, [-120,560,180,350,360,790,590,530], '#d9dce4', 46);
+
+  ctx.fillStyle = '#15101f';
+  ctx.font = '900 38px Arial, sans-serif';
+  ctx.letterSpacing = '5px';
+  ctx.fillText('OLIVIA’S 2026', 76, 110);
+  roundedRect(ctx, 72, 150, 460, 74, 37);
+  ctx.fillStyle = '#15101f';
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 28px Arial, sans-serif';
+  ctx.fillText('GOODREADS WRAPPED', 105, 199);
+
+  ctx.fillStyle = '#15101f';
+  ctx.font = '900 142px "Arial Black", Arial, sans-serif';
+  ctx.fillText('READING', 68, 430);
+  ctx.fillText('WRAPPED', 68, 560);
+
+  fitText(ctx, String(stats.total), 910, 520);
+  ctx.fillStyle = '#15101f';
+  ctx.fillText(String(stats.total), 55, 1160);
+  ctx.font = '900 42px Arial, sans-serif';
+  ctx.fillText('BOOKS READ', 78, 1240);
+
+  ctx.fillStyle = '#ffffff';
+  roundedRect(ctx, 70, 1335, 940, 330, 42);
+  ctx.fill();
+  ctx.fillStyle = '#15101f';
+  ctx.font = '800 28px Arial, sans-serif';
+  ctx.fillText('TOP AUTHOR', 120, 1425);
+  fitText(ctx, stats.author.toUpperCase(), 820, 70);
+  ctx.fillText(stats.author.toUpperCase(), 120, 1510);
+  ctx.font = '800 28px Arial, sans-serif';
+  ctx.fillText('TOP GENRE', 120, 1590);
+  fitText(ctx, `${stats.genre.toUpperCase()} · ${stats.genreCount} BOOKS`, 820, 58);
+  ctx.fillText(`${stats.genre.toUpperCase()} · ${stats.genreCount} BOOKS`, 120, 1658);
+
+  ctx.font = '900 26px Arial, sans-serif';
+  ctx.fillStyle = '#15101f';
+  ctx.fillText('BOOKED. BUSY. ICONIC.', 70, 1840);
+}
+
+function drawMidnight(ctx, stats) {
+  const bg = ctx.createRadialGradient(820, 180, 20, 550, 800, 1550);
+  bg.addColorStop(0, '#7040b8');
+  bg.addColorStop(.42, '#261643');
+  bg.addColorStop(1, '#100b1d');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1920);
+
+  ctx.strokeStyle = 'rgba(216,255,66,.45)';
+  ctx.lineWidth = 5;
+  for (let y = 80; y < 1900; y += 145) {
+    for (let x = 70; x < 1050; x += 170) {
+      ctx.beginPath();
+      ctx.arc(x + (y % 290), y, 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  drawBlob(ctx, 930, 1690, 330, ['#d8ff42','#38ef9a','#2cbcff','#d8ff42'], .5);
+  drawTube(ctx, [-180,360,210,130,420,620,820,350], '#ff56c7', 42);
+
+  ctx.fillStyle = '#d8ff42';
+  ctx.font = '900 34px Arial, sans-serif';
+  ctx.fillText('GOODREADS WRAPPED · 2026', 72, 110);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 150px "Arial Black", Arial, sans-serif';
+  ctx.fillText('THE LORE', 66, 480);
+  ctx.fillText('GOBLIN', 66, 615);
+
+  ctx.fillStyle = '#d8ff42';
+  roundedRect(ctx, 70, 700, 940, 190, 90);
+  ctx.fill();
+  ctx.fillStyle = '#15101f';
+  fitText(ctx, `${stats.total} BOOKS · ${stats.ratingAverage.toFixed(1)} ★`, 820, 90);
+  const pillText = `${stats.total} BOOKS · ${stats.ratingAverage.toFixed(1)} ★`;
+  const pillWidth = ctx.measureText(pillText).width;
+  ctx.fillText(pillText, 540 - pillWidth / 2, 823);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 31px Arial, sans-serif';
+  ctx.fillText('TOP AUTHOR', 76, 1050);
+  fitText(ctx, stats.author.toUpperCase(), 900, 82);
+  ctx.fillText(stats.author.toUpperCase(), 76, 1145);
+  ctx.fillStyle = '#ff56c7';
+  ctx.fillRect(76, 1195, 928, 8);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 31px Arial, sans-serif';
+  ctx.fillText('TOP GENRE', 76, 1320);
+  fitText(ctx, stats.genre.toUpperCase(), 900, 104);
+  ctx.fillText(stats.genre.toUpperCase(), 76, 1435);
+  ctx.font = '900 36px Arial, sans-serif';
+  ctx.fillStyle = '#d8ff42';
+  ctx.fillText(`${stats.genreCount} BOOKS · ${stats.genrePercent}% OF THE YEAR`, 76, 1500);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 27px Arial, sans-serif';
+  ctx.fillText('OLIVIA · SERIES COMPLETIONIST', 76, 1840);
+}
+
+function downloadStoryCard(variant, button) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const ctx = canvas.getContext('2d');
+  if (variant === 'electric') drawElectric(ctx, currentStats);
+  else drawMidnight(ctx, currentStats);
+
+  const status = document.getElementById('download-status');
+  const original = button.textContent;
+  button.textContent = 'Preparing…';
+  canvas.toBlob(blob => {
+    if (!blob) {
+      button.textContent = original;
+      status.textContent = 'That image did not render. Please try again.';
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `olivia-2026-reading-wrapped-${variant}.png`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    button.textContent = 'Downloaded ✓';
+    status.textContent = `${variant === 'electric' ? 'Electric' : 'Midnight'} saved as a 1080 × 1920 PNG.`;
+    setTimeout(() => { button.textContent = original; }, 2200);
+  }, 'image/png');
+}
+
+renderStats(DEFAULT_STATS);
+
 fetch('data/books.csv')
   .then(response => response.ok ? response.text() : Promise.reject(new Error('Book data did not load')))
-  .then(text => renderStats(parseCsv(text)))
+  .then(text => {
+    const books = parseCsv(text);
+    renderStats(computeStats(books), books);
+  })
   .catch(() => document.body.classList.add('data-error'));
 
 nextButton.addEventListener('click', () => showStory(current + 1));
 prevButton.addEventListener('click', () => showStory(current - 1));
 document.querySelectorAll('[data-next]').forEach(button => button.addEventListener('click', event => { event.stopPropagation(); showStory(current + 1); }));
 document.getElementById('restart-button').addEventListener('click', event => { event.stopPropagation(); showStory(0); });
-document.getElementById('share-button').addEventListener('click', async event => {
-  event.stopPropagation();
-  const shareData = { title: "Olivia's 2026 Reading Wrapped", text: '112 books. Zero chill. Elite year.', url: location.href };
-  if (navigator.share) await navigator.share(shareData).catch(() => {});
-  else {
-    await navigator.clipboard.writeText(location.href);
-    event.currentTarget.textContent = 'Link copied';
-  }
+document.getElementById('share-button').addEventListener('click', event => { event.stopPropagation(); showStory(stories.length - 1); });
+document.querySelectorAll('[data-download]').forEach(button => {
+  button.addEventListener('click', event => {
+    event.stopPropagation();
+    downloadStoryCard(button.dataset.download, button);
+  });
 });
 
 document.addEventListener('keydown', event => {
-  if (['ArrowRight',' ','Enter'].includes(event.key)) showStory(current + 1);
-  if (['ArrowLeft','Backspace'].includes(event.key)) showStory(current - 1);
+  if (['ArrowRight',' ','Enter'].includes(event.key) && !event.target.matches('button')) showStory(current + 1);
+  if (['ArrowLeft','Backspace'].includes(event.key) && !event.target.matches('button')) showStory(current - 1);
 });
 document.addEventListener('touchstart', event => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });
 document.addEventListener('touchend', event => {
+  if (event.target.closest('button')) return;
   const delta = event.changedTouches[0].clientX - touchStartX;
   if (Math.abs(delta) > 45) showStory(current + (delta < 0 ? 1 : -1));
 }, { passive: true });
 
-showStory(0);
+const requestedStory = Number(new URLSearchParams(location.search).get('slide'));
+showStory(Number.isInteger(requestedStory) ? requestedStory : 0);

@@ -14,17 +14,17 @@
     <div class="progress" id="progress" aria-label="Story progress"></div>
 
     <section class="story active theme-cover" data-story="cover">
-      <div class="shape shape-a"></div><div class="shape shape-b"></div>
+      <div class="shape shape-a"></div><div class="shape shape-b"></div><div class="chrome-loop" aria-hidden="true"></div>
       <div class="story-content cover-content">
         <p class="eyebrow">2026 READING WRAPPED</p>
-        <h1>Olivia,<br>you were <span>booked</span><br>& busy.</h1>
+        <h1>Olivia,<br>you were <span>booked</span><br>&amp; busy.</h1>
         <p class="lede">A year of quests, morally gray people, and absolutely no fear of a 600-page commitment.</p>
         <button class="primary" data-next>Open your Wrapped</button>
       </div>
     </section>
 
     <section class="story theme-lime" data-story="total">
-      <div class="shape shape-ring"></div>
+      <div class="shape shape-ring"></div><div class="rainbow-orb orb-bottom" aria-hidden="true"></div>
       <div class="story-content centered">
         <p class="eyebrow dark">THE BIG NUMBER</p>
         <p class="mega dark" id="book-count">112</p>
@@ -34,10 +34,10 @@
     </section>
 
     <section class="story theme-blue" data-story="month">
-      <div class="shape shape-zig"></div>
+      <div class="shape shape-zig"></div><div class="tube tube-month" aria-hidden="true"></div>
       <div class="story-content">
         <p class="eyebrow">YOUR PLOT-TWIST MONTH</p>
-        <h2><span id="top-month">September</span><br>went feral.</h2>
+        <h2><span id="top-month">June</span><br>went feral.</h2>
         <p class="statline"><strong id="top-month-count">20</strong> books in one month</p>
         <div class="month-bars" id="month-bars" aria-label="Books read by month"></div>
         <p class="caption">Some people made summer plans. You apparently moved into several fictional universes.</p>
@@ -45,17 +45,17 @@
     </section>
 
     <section class="story theme-pink" data-story="genre">
-      <div class="shape shape-portal"></div>
+      <div class="shape shape-portal"></div><div class="pixel-flower flower-top" aria-hidden="true"></div>
       <div class="story-content centered">
         <p class="eyebrow dark">TOP GENRE</p>
         <h2 class="dark giant-word" id="top-genre">FANTASY</h2>
-        <p class="statline dark"><strong id="top-genre-count">—</strong> books · <strong id="top-genre-pct">—</strong>% of your year</p>
+        <p class="statline dark"><strong id="top-genre-count">87</strong> books · <strong id="top-genre-pct">78</strong>% of your year</p>
         <p class="caption dark">Reality had a weak marketing campaign. You chose magic, secret courts, curses, and emotionally unavailable royalty.</p>
       </div>
     </section>
 
     <section class="story theme-red" data-story="author">
-      <div class="author-orbit" aria-hidden="true">CC&nbsp;&nbsp;CC&nbsp;&nbsp;CC&nbsp;&nbsp;CC</div>
+      <div class="author-orbit" aria-hidden="true">CC&nbsp;&nbsp;CC&nbsp;&nbsp;CC&nbsp;&nbsp;CC</div><div class="rainbow-orb orb-author" aria-hidden="true"></div>
       <div class="story-content">
         <p class="eyebrow">TOP AUTHOR</p>
         <h2>Cassandra<br>Clare</h2>
@@ -65,7 +65,7 @@
     </section>
 
     <section class="story theme-violet" data-story="streak">
-      <div class="shape shape-stack"></div>
+      <div class="shape shape-stack"></div><div class="scribble scribble-streak" aria-hidden="true"></div>
       <div class="story-content">
         <p class="eyebrow">SERIES MODE</p>
         <h2>You did not<br>“try a series.”</h2>
@@ -75,17 +75,17 @@
     </section>
 
     <section class="story theme-orange" data-story="ratings">
-      <div class="shape shape-sun"></div>
+      <div class="shape shape-sun"></div><div class="chrome-loop loop-rating" aria-hidden="true"></div>
       <div class="story-content centered">
         <p class="eyebrow dark">YOUR RATING ENERGY</p>
         <p class="mega dark"><span id="rating-average">4.4</span><span class="star">★</span></p>
         <h2 class="dark">generous,<br>but not gullible.</h2>
-        <p class="caption dark"><span id="rated-count">—</span> books got a rating. When a book ate, you let it eat.</p>
+        <p class="caption dark"><strong id="rated-count">58</strong> books got a rating. When a book ate, you let it eat.</p>
       </div>
     </section>
 
     <section class="story theme-mint" data-story="age">
-      <div class="shape shape-age">19</div>
+      <div class="shape shape-age">19</div><div class="tube tube-age" aria-hidden="true"></div>
       <div class="story-content">
         <p class="eyebrow dark">YOUR READING AGE</p>
         <h2 class="dark">19 going on<br><span>immortal.</span></h2>
@@ -95,7 +95,7 @@
     </section>
 
     <section class="story theme-night" data-story="archetype">
-      <div class="constellation" aria-hidden="true"></div>
+      <div class="constellation" aria-hidden="true"></div><div class="pixel-flower flower-night" aria-hidden="true"></div>
       <div class="story-content centered">
         <p class="eyebrow">YOUR BOOK ARCHETYPE</p>
         <h2>The Lore<br>Goblin</h2>
@@ -105,15 +105,48 @@
     </section>
 
     <section class="story theme-finale" data-story="finale">
+      <div class="rainbow-orb orb-finale" aria-hidden="true"></div><div class="scribble scribble-finale" aria-hidden="true"></div>
       <div class="story-content finale-content">
         <p class="eyebrow dark">THAT’S A WRAP</p>
-        <h2 class="dark">112 books.<br>Zero chill.<br>Elite year.</h2>
+        <h2 class="dark"><span id="final-book-count">112</span> books.<br>Zero chill.<br>Elite year.</h2>
         <div class="book-spines" id="book-spines" aria-hidden="true"></div>
         <p class="caption dark">Olivia’s 2026 reading era: completed.</p>
         <div class="actions">
-          <button class="primary dark-button" id="share-button">Share this</button>
+          <button class="primary dark-button" id="share-button">Get your Story cards</button>
           <button class="secondary" id="restart-button">Run it back</button>
         </div>
+      </div>
+    </section>
+
+    <section class="story theme-share share-story" data-story="share">
+      <div class="shape share-backdrop" aria-hidden="true"></div>
+      <div class="story-content share-content">
+        <p class="eyebrow">POST YOUR READING ERA</p>
+        <h2>Pick your<br>main character.</h2>
+        <p class="share-intro">Two Instagram-ready versions. Each downloads as a crisp 1080 × 1920 PNG.</p>
+        <div class="story-card-grid">
+          <article class="story-option">
+            <div class="story-card-preview card-electric" aria-label="Electric edition Instagram Story preview">
+              <span class="preview-kicker">OLIVIA’S 2026</span>
+              <strong>READING<br>WRAPPED</strong>
+              <span class="preview-number">112</span>
+              <span class="preview-label">BOOKS READ</span>
+              <span class="preview-detail">TOP AUTHOR · CASSANDRA CLARE<br>TOP GENRE · FANTASY</span>
+            </div>
+            <button class="download-card" data-download="electric">Download Electric</button>
+          </article>
+          <article class="story-option">
+            <div class="story-card-preview card-midnight" aria-label="Midnight edition Instagram Story preview">
+              <span class="preview-kicker">GOODREADS WRAPPED</span>
+              <strong>THE LORE<br>GOBLIN</strong>
+              <span class="preview-pill">112 BOOKS · 4.4 ★</span>
+              <span class="preview-detail">#1 CASSANDRA CLARE<br>87 FANTASY BOOKS</span>
+              <span class="preview-footer">OLIVIA · 2026</span>
+            </div>
+            <button class="download-card" data-download="midnight">Download Midnight</button>
+          </article>
+        </div>
+        <p class="download-status" id="download-status" role="status">Tap either design to save it.</p>
       </div>
     </section>
 
