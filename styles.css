@@ -202,6 +202,11 @@ h1 span, h2 span { color: var(--acid); }
 .month-bar i { position: absolute; top: -.95rem; left: 50%; transform: translateX(-50%); font-style: normal; font-size: .7rem; font-weight: 950; }
 
 .author-orbit { position: absolute; inset: auto -10% -4% auto; font-size: min(24vw, 12rem); font-weight: 950; line-height: .7; color: rgba(255,255,255,.14); transform: rotate(-12deg); width: 115%; white-space: nowrap; }
+.top-three { width: min(100%, 38rem); margin: 1.4rem 0 0; padding: 0; list-style: none; counter-reset: rank; }
+.top-three li { display: grid; grid-template-columns: 2.2rem 1fr auto; align-items: baseline; gap: .7rem; padding: .65rem 0; border-top: 2px solid currentColor; font-size: clamp(1rem, 2.4vw, 1.45rem); font-weight: 900; }
+.top-three li::before { counter-increment: rank; content: "0" counter(rank); font-size: .72em; opacity: .7; }
+.top-three li span { min-width: 0; }
+.top-three li b { font-size: .78em; opacity: .76; }
 .badge { display: inline-block; margin-top: 1.6rem; padding: .65rem .9rem; border: 2px solid var(--acid); color: var(--acid); border-radius: 999px; font-size: .82rem; font-weight: 950; letter-spacing: .08em; background: rgba(216,255,66,.08); box-shadow: .35rem .35rem 0 rgba(216,255,66,.14); }
 .constellation { position: absolute; inset: 0; opacity: .42; background-image: radial-gradient(circle,var(--acid) 0 2px,transparent 2.5px); background-size: 8rem 7rem; transform: rotate(11deg) scale(1.2); }
 
@@ -242,14 +247,21 @@ h1 span, h2 span { color: var(--acid); }
 .preview-kicker, .preview-label, .preview-detail, .preview-footer, .preview-pill { position: relative; z-index: 2; font-family: Inter, sans-serif; font-weight: 950; }
 .preview-kicker { font-size: .65rem; letter-spacing: .12em; }
 .story-card-preview strong { position: relative; z-index: 2; margin-top: .8rem; font-size: clamp(1.15rem, 3vw, 1.75rem); line-height: .82; letter-spacing: -.07em; }
+.card-electric strong { font-size: clamp(1.05rem, 2.4vw, 1.5rem); letter-spacing: -.09em; }
 .preview-number { position: relative; z-index: 2; margin-top: auto; font-size: clamp(3.5rem, 9vw, 5.4rem); line-height: .7; letter-spacing: -.1em; }
 .preview-label { margin-top: .45rem; font-size: .65rem; letter-spacing: .1em; }
 .preview-detail { margin-top: 1rem; font-size: .63rem; line-height: 1.55; }
+.preview-metrics { position: relative; z-index: 2; display: flex; gap: .35rem; margin-top: .7rem; font: 950 .56rem/1 Inter, sans-serif; }
+.preview-metrics b { padding: .38rem .42rem; border: 1px solid currentColor; border-radius: 999px; }
+.card-electric .preview-footer { color: var(--ink); }
+.preview-rankings { position: relative; z-index: 2; display: grid; gap: .65rem; margin-top: 1rem; font: 900 .56rem/1.22 Inter, sans-serif; }
+.preview-rankings b { display: block; margin-bottom: .25rem; color: var(--acid); font-size: .48rem; letter-spacing: .12em; }
+.preview-rankings span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .preview-pill { align-self: flex-start; margin-top: 1rem; padding: .35rem .45rem; border: 1px solid var(--acid); border-radius: 999px; color: var(--acid); font-size: .62rem; }
 .preview-footer { margin-top: auto; font-size: .65rem; letter-spacing: .1em; color: var(--acid); }
 .card-monthly .preview-footer { color: var(--ink); }
 .preview-peak { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; margin-top: .8rem; padding: .45rem .5rem; border-radius: .45rem; color: var(--ink); background: var(--acid); font-family: Inter, sans-serif; box-shadow: .2rem .2rem 0 rgba(21,16,31,.25); }
-.preview-peak b { font-size: 1rem; line-height: 1; }
+.preview-peak b { font-size: .86rem; line-height: 1; }
 .preview-peak em { margin-top: .2rem; font-size: .5rem; font-style: normal; font-weight: 950; letter-spacing: .04em; }
 .preview-month-bars { position: relative; z-index: 2; display: flex; align-items: end; gap: 2px; height: 4.4rem; margin-top: .35rem; padding: .35rem; border-radius: .4rem; background: rgba(21,16,31,.84); }
 .preview-month-bars i { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: #ff8ee6; }
@@ -270,6 +282,7 @@ h1 span, h2 span { color: var(--acid); }
   .share-content { padding-top: 4.4rem; }
   .share-content .eyebrow { margin-bottom: .65rem; }
   .share-intro { margin-top: .65rem; }
+  .top-three li { font-size: .95rem; padding: .5rem 0; }
 }
 
 @media (max-height: 740px) {

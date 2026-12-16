@@ -11,9 +11,11 @@ const DEFAULT_STATS = {
   booksPerWeek: 2.2,
   author: 'Cassandra Clare',
   authorCount: 20,
+  topAuthors: [['Cassandra Clare', 20], ['Tahereh Mafi', 12], ['Shannon Messenger', 9]],
   genre: 'Fantasy',
   genreCount: 87,
   genrePercent: 78,
+  topGenres: [['Fantasy', 87], ['Sci‑Fi / Dystopian', 15], ['Romance', 6]],
   topMonth: 6,
   topMonthCount: 20,
   months: new Map([[1,3],[2,7],[3,10],[4,15],[5,9],[6,20],[7,9],[8,6],[9,18],[10,9],[11,5],[12,1]]),
@@ -78,11 +80,13 @@ function parseCsv(text) {
 
 function computeStats(books) {
   const counts = list => list.reduce((map, item) => map.set(item, (map.get(item) || 0) + 1), new Map());
-  const top = map => [...map.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))[0];
-  const [author, authorCount] = top(counts(books.map(book => book.author)));
-  const [genre, genreCount] = top(counts(books.map(getGenre)));
+  const ranked = map => [...map.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
+  const topAuthors = ranked(counts(books.map(book => book.author))).slice(0, 3);
+  const topGenres = ranked(counts(books.map(getGenre))).slice(0, 3);
+  const [author, authorCount] = topAuthors[0];
+  const [genre, genreCount] = topGenres[0];
   const months = counts(books.map(book => Number(book.date_read.slice(5, 7))));
-  const [topMonth, topMonthCount] = top(months);
+  const [topMonth, topMonthCount] = ranked(months)[0];
   const ratings = books.map(book => Number(book.olivia_rating)).filter(rating => Number.isFinite(rating) && rating > 0);
   const ratingAverage = ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;
   return {
@@ -90,9 +94,11 @@ function computeStats(books) {
     booksPerWeek: books.length / 52,
     author,
     authorCount,
+    topAuthors,
     genre,
     genreCount,
     genrePercent: Math.round(genreCount / books.length * 100),
+    topGenres,
     topMonth,
     topMonthCount,
     months,
@@ -108,6 +114,12 @@ function renderStats(stats, books = []) {
   document.getElementById('book-count').textContent = stats.total;
   document.getElementById('final-book-count').textContent = stats.total;
   document.getElementById('books-per-week').textContent = stats.booksPerWeek.toFixed(1);
+  const authorHeading = document.getElementById('top-author');
+  authorHeading.replaceChildren();
+  stats.author.split(/\s+/).forEach((part, index) => {
+    if (index) authorHeading.append(document.createElement('br'));
+    authorHeading.append(document.createTextNode(part));
+  });
   document.getElementById('top-author-count').textContent = stats.authorCount;
   document.getElementById('top-genre').textContent = stats.genre.toUpperCase();
   document.getElementById('top-genre-count').textContent = stats.genreCount;
@@ -117,13 +129,39 @@ function renderStats(stats, books = []) {
   document.getElementById('rating-average').textContent = stats.ratingAverage.toFixed(1);
   document.getElementById('rated-count').textContent = stats.ratedCount;
 
+  const renderRanking = (target, entries) => {
+    target.replaceChildren(...entries.map(([name, count]) => {
+      const item = document.createElement('li');
+      const label = document.createElement('span');
+      const value = document.createElement('b');
+      label.textContent = name;
+      value.textContent = `${count} books`;
+      item.append(label, value);
+      return item;
+    }));
+  };
+  renderRanking(document.getElementById('top-authors'), stats.topAuthors);
+  renderRanking(document.getElementById('top-genres'), stats.topGenres);
+
   document.querySelector('.card-electric .preview-number').textContent = stats.total;
-  document.querySelector('.card-electric .preview-detail').innerHTML = `TOP AUTHOR · ${stats.author.toUpperCase()}<br>TOP GENRE · ${stats.genre.toUpperCase()}`;
-  document.querySelector('.card-midnight .preview-pill').textContent = `${stats.total} BOOKS · ${stats.ratingAverage.toFixed(1)} ★`;
-  document.querySelector('.card-midnight .preview-detail').innerHTML = `#1 ${stats.author.toUpperCase()}<br>${stats.genreCount} ${stats.genre.toUpperCase()} BOOKS`;
+  const metrics = document.querySelectorAll('.card-electric .preview-metrics b');
+  metrics[0].textContent = `${stats.ratingAverage.toFixed(1)} ★`;
+  metrics[1].textContent = `${stats.booksPerWeek.toFixed(1)} / WEEK`;
+  const rankings = document.getElementById('preview-rankings');
+  rankings.replaceChildren();
+  [['TOP AUTHORS', stats.topAuthors], ['TOP GENRES', stats.topGenres]].forEach(([label, entries]) => {
+    const group = document.createElement('span');
+    const heading = document.createElement('b');
+    heading.textContent = label;
+    group.append(heading, ...entries.map(([name, count], index) => {
+      const line = document.createElement('span');
+      line.textContent = `${index + 1} ${name} · ${count}`;
+      return line;
+    }));
+    rankings.append(group);
+  });
   document.getElementById('preview-peak-month').textContent = monthLong.toUpperCase();
   document.getElementById('preview-peak-count').textContent = stats.topMonthCount;
-  document.getElementById('preview-total-books').textContent = stats.total;
   const previewBars = document.getElementById('preview-month-bars');
   previewBars.replaceChildren();
   monthNames.forEach((name, i) => {
@@ -231,42 +269,32 @@ function drawElectric(ctx, stats) {
 
   ctx.fillStyle = '#15101f';
   ctx.font = '900 38px Arial, sans-serif';
-  ctx.letterSpacing = '5px';
   ctx.fillText('OLIVIA’S 2026', 76, 110);
-  roundedRect(ctx, 72, 150, 460, 74, 37);
-  ctx.fillStyle = '#15101f';
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '900 28px Arial, sans-serif';
-  ctx.fillText('GOODREADS WRAPPED', 105, 199);
+  ctx.font = '900 132px "Arial Black", Arial, sans-serif';
+  ctx.fillText('GOODREADS', 64, 340);
+  ctx.fillText('WRAPPED', 64, 470);
 
+  fitText(ctx, String(stats.total), 920, 530);
   ctx.fillStyle = '#15101f';
-  ctx.font = '900 142px "Arial Black", Arial, sans-serif';
-  ctx.fillText('READING', 68, 430);
-  ctx.fillText('WRAPPED', 68, 560);
-
-  fitText(ctx, String(stats.total), 910, 520);
-  ctx.fillStyle = '#15101f';
-  ctx.fillText(String(stats.total), 55, 1160);
+  ctx.fillText(String(stats.total), 48, 1115);
   ctx.font = '900 42px Arial, sans-serif';
-  ctx.fillText('BOOKS READ', 78, 1240);
+  ctx.fillText('BOOKS READ', 76, 1195);
 
   ctx.fillStyle = '#ffffff';
-  roundedRect(ctx, 70, 1335, 940, 330, 42);
+  roundedRect(ctx, 70, 1290, 940, 235, 44);
   ctx.fill();
   ctx.fillStyle = '#15101f';
-  ctx.font = '800 28px Arial, sans-serif';
-  ctx.fillText('TOP AUTHOR', 120, 1425);
-  fitText(ctx, stats.author.toUpperCase(), 820, 70);
-  ctx.fillText(stats.author.toUpperCase(), 120, 1510);
-  ctx.font = '800 28px Arial, sans-serif';
-  ctx.fillText('TOP GENRE', 120, 1590);
-  fitText(ctx, `${stats.genre.toUpperCase()} · ${stats.genreCount} BOOKS`, 820, 58);
-  ctx.fillText(`${stats.genre.toUpperCase()} · ${stats.genreCount} BOOKS`, 120, 1658);
+  ctx.font = '900 31px Arial, sans-serif';
+  ctx.fillText('AVERAGE RATING', 118, 1362);
+  ctx.fillText('BOOKS PER WEEK', 578, 1362);
+  ctx.font = '900 92px "Arial Black", Arial, sans-serif';
+  ctx.fillText(`${stats.ratingAverage.toFixed(1)} ★`, 112, 1472);
+  ctx.fillText(stats.booksPerWeek.toFixed(1), 570, 1472);
 
-  ctx.font = '900 26px Arial, sans-serif';
   ctx.fillStyle = '#15101f';
-  ctx.fillText('BOOKED. BUSY. ICONIC.', 70, 1840);
+  ctx.font = '900 104px "Arial Black", Arial, sans-serif';
+  ctx.fillText('BOOKED', 66, 1740);
+  ctx.fillText('& BUSY', 66, 1840);
 }
 
 function drawMidnight(ctx, stats) {
@@ -291,41 +319,38 @@ function drawMidnight(ctx, stats) {
 
   ctx.fillStyle = '#d8ff42';
   ctx.font = '900 34px Arial, sans-serif';
-  ctx.fillText('GOODREADS WRAPPED · 2026', 72, 110);
+  ctx.fillText('OLIVIA’S GOODREADS WRAPPED · 2026', 72, 110);
   ctx.fillStyle = '#ffffff';
   ctx.font = '900 150px "Arial Black", Arial, sans-serif';
-  ctx.fillText('THE LORE', 66, 480);
-  ctx.fillText('GOBLIN', 66, 615);
+  ctx.fillText('THE LORE', 66, 390);
+  ctx.fillText('GOBLIN', 66, 525);
+
+  const drawRanks = (label, entries, y, accent) => {
+    ctx.fillStyle = accent;
+    ctx.font = '900 30px Arial, sans-serif';
+    ctx.fillText(label, 74, y);
+    entries.forEach(([name, count], index) => {
+      const rowY = y + 92 + index * 138;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 31px Arial, sans-serif';
+      ctx.fillText(`0${index + 1}`, 76, rowY);
+      fitText(ctx, name.toUpperCase(), 700, 57);
+      ctx.fillText(name.toUpperCase(), 160, rowY);
+      ctx.fillStyle = accent;
+      ctx.font = '900 27px Arial, sans-serif';
+      const countText = String(count);
+      ctx.fillText(countText, 960 - ctx.measureText(countText).width, rowY);
+      ctx.fillStyle = 'rgba(255,255,255,.25)';
+      ctx.fillRect(76, rowY + 34, 884, 3);
+    });
+  };
+
+  drawRanks('TOP AUTHORS', stats.topAuthors, 680, '#d8ff42');
+  drawRanks('TOP GENRES', stats.topGenres, 1215, '#ff56c7');
 
   ctx.fillStyle = '#d8ff42';
-  roundedRect(ctx, 70, 700, 940, 190, 90);
-  ctx.fill();
-  ctx.fillStyle = '#15101f';
-  fitText(ctx, `${stats.total} BOOKS · ${stats.ratingAverage.toFixed(1)} ★`, 820, 90);
-  const pillText = `${stats.total} BOOKS · ${stats.ratingAverage.toFixed(1)} ★`;
-  const pillWidth = ctx.measureText(pillText).width;
-  ctx.fillText(pillText, 540 - pillWidth / 2, 823);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '800 31px Arial, sans-serif';
-  ctx.fillText('TOP AUTHOR', 76, 1050);
-  fitText(ctx, stats.author.toUpperCase(), 900, 82);
-  ctx.fillText(stats.author.toUpperCase(), 76, 1145);
-  ctx.fillStyle = '#ff56c7';
-  ctx.fillRect(76, 1195, 928, 8);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '800 31px Arial, sans-serif';
-  ctx.fillText('TOP GENRE', 76, 1320);
-  fitText(ctx, stats.genre.toUpperCase(), 900, 104);
-  ctx.fillText(stats.genre.toUpperCase(), 76, 1435);
-  ctx.font = '900 36px Arial, sans-serif';
-  ctx.fillStyle = '#d8ff42';
-  ctx.fillText(`${stats.genreCount} BOOKS · ${stats.genrePercent}% OF THE YEAR`, 76, 1500);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '800 27px Arial, sans-serif';
-  ctx.fillText('OLIVIA · SERIES COMPLETIONIST', 76, 1840);
+  ctx.font = '900 28px Arial, sans-serif';
+  ctx.fillText('KNOWS THE LORE. READS THE LORE.', 76, 1845);
 }
 
 function drawMonthly(ctx, stats) {
@@ -345,17 +370,17 @@ function drawMonthly(ctx, stats) {
   ctx.font = '900 34px Arial, sans-serif';
   ctx.fillText('OLIVIA’S 2026 · GOODREADS WRAPPED', 72, 105);
   ctx.font = '900 132px "Arial Black", Arial, sans-serif';
-  ctx.fillText('THE YEAR', 68, 330);
-  ctx.fillText('IN BOOKS', 68, 455);
+  ctx.fillText('THE YEAR', 68, 320);
+  ctx.fillText('IN BOOKS', 68, 445);
 
   ctx.fillStyle = '#d8ff42';
-  roundedRect(ctx, 70, 535, 940, 230, 42);
+  roundedRect(ctx, 70, 525, 940, 245, 42);
   ctx.fill();
   ctx.fillStyle = '#15101f';
-  ctx.font = '900 34px Arial, sans-serif';
-  ctx.fillText('PEAK MONTH', 118, 610);
-  fitText(ctx, `${monthLong} · ${stats.topMonthCount} BOOKS`, 820, 92);
-  ctx.fillText(`${monthLong} · ${stats.topMonthCount} BOOKS`, 118, 715);
+  fitText(ctx, `${monthLong} POPPED OFF`, 820, 92);
+  ctx.fillText(`${monthLong} POPPED OFF`, 118, 640);
+  ctx.font = '900 38px Arial, sans-serif';
+  ctx.fillText(`${stats.topMonthCount} BOOKS · TOP MONTH`, 120, 715);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '900 36px Arial, sans-serif';
@@ -384,18 +409,9 @@ function drawMonthly(ctx, stats) {
     ctx.fillText(name, x + barWidth / 2 - labelWidth / 2, chartTop + chartHeight + 48);
   });
 
-  ctx.fillStyle = '#ff8ee6';
-  roundedRect(ctx, 70, 1515, 940, 220, 42);
-  ctx.fill();
-  ctx.fillStyle = '#15101f';
-  ctx.font = '900 92px "Arial Black", Arial, sans-serif';
-  ctx.fillText(`${stats.total} BOOKS`, 112, 1635);
-  ctx.font = '900 34px Arial, sans-serif';
-  ctx.fillText(`${stats.booksPerWeek.toFixed(1)} PER WEEK · ${stats.genrePercent}% FANTASY`, 116, 1697);
-
   ctx.fillStyle = '#ffffff';
-  ctx.font = '900 27px Arial, sans-serif';
-  ctx.fillText('BOOKED. BUSY. VERY WELL-READ.', 70, 1850);
+  ctx.font = '900 30px Arial, sans-serif';
+  ctx.fillText('ONE YEAR. TWELVE VERY DIFFERENT MOODS.', 70, 1770);
 }
 
 function downloadStoryCard(variant, button) {

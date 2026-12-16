@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="description" content="Olivia's 2026 Reading Wrapped">
   <title>Olivia's 2026 Reading Wrapped</title>
-  <link rel="stylesheet" href="styles.css?v=20261216-3">
+  <link rel="stylesheet" href="styles.css?v=20261216-4">
 </head>
 <body>
   <main class="app" id="app" aria-live="polite">
@@ -50,7 +50,7 @@
         <p class="eyebrow dark">TOP GENRE</p>
         <h2 class="dark giant-word" id="top-genre">FANTASY</h2>
         <p class="statline dark"><strong id="top-genre-count">87</strong> books · <strong id="top-genre-pct">78</strong>% of your year</p>
-        <p class="caption dark">Reality had a weak marketing campaign. You chose magic, secret courts, curses, and emotionally unavailable royalty.</p>
+        <ol class="top-three dark" id="top-genres" aria-label="Top three genres"></ol>
       </div>
     </section>
 
@@ -58,9 +58,9 @@
       <div class="author-orbit" aria-hidden="true">CC&nbsp;&nbsp;CC&nbsp;&nbsp;CC&nbsp;&nbsp;CC</div><div class="rainbow-orb orb-author" aria-hidden="true"></div>
       <div class="story-content">
         <p class="eyebrow">TOP AUTHOR</p>
-        <h2>Cassandra<br>Clare</h2>
+        <h2 id="top-author">Cassandra<br>Clare</h2>
         <p class="statline"><strong id="top-author-count">20</strong> books</p>
-        <p class="caption">At this point the Shadowhunter universe should charge you rent. Respectfully, you know the lore better than several characters do.</p>
+        <ol class="top-three" id="top-authors" aria-label="Top three authors"></ol>
       </div>
     </section>
 
@@ -123,15 +123,16 @@
       <div class="story-content share-content">
         <p class="eyebrow">POST YOUR READING ERA</p>
         <h2>Pick your<br>main character.</h2>
-        <p class="share-intro">Three Instagram-ready versions. Each downloads as a crisp 1080 × 1920 PNG.</p>
+        <p class="share-intro">Three chapters of one very booked year. Each saves as a 1080 × 1920 PNG.</p>
         <div class="story-card-grid">
           <article class="story-option">
             <div class="story-card-preview card-electric" aria-label="Electric edition Instagram Story preview">
               <span class="preview-kicker">OLIVIA’S 2026</span>
-              <strong>READING<br>WRAPPED</strong>
+              <strong>GOODREADS<br>WRAPPED</strong>
               <span class="preview-number">112</span>
               <span class="preview-label">BOOKS READ</span>
-              <span class="preview-detail">TOP AUTHOR · CASSANDRA CLARE<br>TOP GENRE · FANTASY</span>
+              <span class="preview-metrics"><b>4.4 ★</b><b>2.2 / WEEK</b></span>
+              <span class="preview-footer">BOOKED &amp; BUSY</span>
             </div>
             <button class="download-card" data-download="electric">Download Electric</button>
           </article>
@@ -139,9 +140,8 @@
             <div class="story-card-preview card-midnight" aria-label="Midnight edition Instagram Story preview">
               <span class="preview-kicker">GOODREADS WRAPPED</span>
               <strong>THE LORE<br>GOBLIN</strong>
-              <span class="preview-pill">112 BOOKS · 4.4 ★</span>
-              <span class="preview-detail">#1 CASSANDRA CLARE<br>87 FANTASY BOOKS</span>
-              <span class="preview-footer">OLIVIA · 2026</span>
+              <span class="preview-rankings" id="preview-rankings"></span>
+              <span class="preview-footer">AUTHORS &amp; GENRES</span>
             </div>
             <button class="download-card" data-download="midnight">Download Midnight</button>
           </article>
@@ -149,15 +149,14 @@
             <div class="story-card-preview card-monthly" aria-label="Monthly reading chart Instagram Story preview">
               <span class="preview-kicker">OLIVIA’S 2026</span>
               <strong>THE YEAR<br>IN BOOKS</strong>
-              <span class="preview-peak"><b id="preview-peak-month">JUNE</b><em><span id="preview-peak-count">20</span> BOOKS · PEAK MONTH</em></span>
-              <span class="preview-label">BOOKS BY MONTH</span>
+              <span class="preview-peak"><b><span id="preview-peak-month">JUNE</span> POPPED OFF</b><em><span id="preview-peak-count">20</span> BOOKS · TOP MONTH</em></span>
               <span class="preview-month-bars" id="preview-month-bars" aria-hidden="true"></span>
-              <span class="preview-footer"><span id="preview-total-books">112</span> BOOKS TOTAL</span>
+              <span class="preview-footer">BOOKS BY MONTH</span>
             </div>
             <button class="download-card" data-download="monthly">Download Months</button>
           </article>
         </div>
-        <p class="download-status" id="download-status" role="status">Tap either design to save it.</p>
+        <p class="download-status" id="download-status" role="status">Tap a chapter to save it.</p>
       </div>
     </section>
 
@@ -166,6 +165,6 @@
     <p class="hint" id="hint">Tap right to continue</p>
   </main>
   <noscript>This Wrapped needs JavaScript enabled.</noscript>
-  <script src="app.js?v=20261216-3"></script>
+  <script src="app.js?v=20261216-4"></script>
 </body>
 </html>
